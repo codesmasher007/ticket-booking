@@ -12,19 +12,34 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Ticketing System",
-  description: "Template for building a ticketing system",
+  title: "TicketFlow — Dynamic Event Ticketing",
+  description:
+    "Book tickets for the best events with real-time dynamic pricing. Powered by intelligent demand, time, and inventory signals.",
+  keywords: ["ticketing", "events", "dynamic pricing", "concerts", "conferences"],
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <nav className="nav">
+          <div className="nav-inner">
+            <a href="/events" className="nav-brand">
+              <span className="nav-logo">⚡</span>
+              TicketFlow
+            </a>
+            <div className="nav-links">
+              <a href="/events" className="nav-link">Events</a>
+              <a href="/my-bookings" className="nav-link">My Bookings</a>
+            </div>
+          </div>
+        </nav>
+        <main className="main-content">{children}</main>
+        <footer className="footer">
+          <p>© 2026 TicketFlow · Dynamic pricing powered by real-time demand signals</p>
+        </footer>
       </body>
     </html>
   );
