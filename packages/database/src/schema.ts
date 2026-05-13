@@ -1,26 +1,20 @@
-import {
-  pgTable,
-  uuid,
-  text,
-  integer,
-  numeric,
-  timestamp,
-  jsonb,
-} from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import {
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
-// ---------------------------------------------------------------------------
-// Pricing rules stored per-event so each event can have different weights
-// ---------------------------------------------------------------------------
 export interface PricingRulesConfig {
   timeWeight: number;
   demandWeight: number;
   inventoryWeight: number;
 }
 
-// ---------------------------------------------------------------------------
-// events
-// ---------------------------------------------------------------------------
 export const events = pgTable("events", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
@@ -33,7 +27,6 @@ export const events = pgTable("events", {
   currentPrice: numeric("current_price", { precision: 10, scale: 2 }).notNull(),
   floorPrice: numeric("floor_price", { precision: 10, scale: 2 }).notNull(),
   ceilingPrice: numeric("ceiling_price", { precision: 10, scale: 2 }).notNull(),
-  /** JSON: { timeWeight, demandWeight, inventoryWeight } */
   pricingRules: jsonb("pricing_rules")
     .$type<PricingRulesConfig>()
     .notNull()
@@ -43,9 +36,6 @@ export const events = pgTable("events", {
     .defaultNow(),
 });
 
-// ---------------------------------------------------------------------------
-// bookings
-// ---------------------------------------------------------------------------
 export const bookings = pgTable("bookings", {
   id: uuid("id").primaryKey().defaultRandom(),
   eventId: uuid("event_id")
@@ -53,16 +43,12 @@ export const bookings = pgTable("bookings", {
     .references(() => events.id, { onDelete: "cascade" }),
   userEmail: text("user_email").notNull(),
   quantity: integer("quantity").notNull(),
-  /** Price per ticket snapshot at booking time */
   pricePaid: numeric("price_paid", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
 
-// ---------------------------------------------------------------------------
-// Relations
-// ---------------------------------------------------------------------------
 export const eventsRelations = relations(events, ({ many }) => ({
   bookings: many(bookings),
 }));
@@ -74,9 +60,6 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
   }),
 }));
 
-// ---------------------------------------------------------------------------
-// Inferred types
-// ---------------------------------------------------------------------------
 export type Event = typeof events.$inferSelect;
 export type NewEvent = typeof events.$inferInsert;
 export type Booking = typeof bookings.$inferSelect;

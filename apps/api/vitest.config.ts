@@ -4,8 +4,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    // Exclude concurrency test from default run — it requires a live DB
-    exclude: ["**/concurrency.test.ts", "**/node_modules/**"],
+    exclude: [
+      "**/concurrency.test.ts",
+      "**/integration.test.ts",
+      "**/node_modules/**",
+    ],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

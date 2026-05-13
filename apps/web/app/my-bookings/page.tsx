@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Booking } from "../../lib/api";
-import Link from "next/link";
 
 export default function MyBookingsPage() {
   const [email, setEmail] = useState("");
@@ -21,38 +21,36 @@ export default function MyBookingsPage() {
 
     try {
       const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-      // Fetch all bookings and filter by email client-side
-      // (API filters by eventId; for user bookings we fetch all and filter)
       const res = await fetch(`${API}/bookings?eventId=all`);
-      // The API doesn't have a /bookings?email= endpoint, so we use a workaround:
-      // fetch from a custom aggregation or just filter what we get.
-      // Since the spec only defines eventId filter, we fetch multiple events' bookings.
-      // Simplest: hit /analytics/summary to get all event IDs, then fetch per event.
       const summaryRes = await fetch(`${API}/analytics/summary`);
       if (!summaryRes.ok) throw new Error("API not available");
 
-      // Get all events
       const eventsRes = await fetch(`${API}/events`);
-      const eventsJson = await eventsRes.json() as { data: Array<{ id: string; name: string }> };
+      const eventsJson = (await eventsRes.json()) as {
+        data: Array<{ id: string; name: string }>;
+      };
 
       const allBookings: (Booking & { eventName: string })[] = [];
       await Promise.all(
         eventsJson.data.map(async (ev) => {
           const bRes = await fetch(`${API}/bookings?eventId=${ev.id}`);
-          const bJson = await bRes.json() as { data: Booking[] };
+          const bJson = (await bRes.json()) as { data: Booking[] };
           bJson.data.forEach((b) => {
             if (b.userEmail.toLowerCase() === email.trim().toLowerCase()) {
-              (allBookings as unknown as Array<Booking & { eventName: string }>).push({
+              (
+                allBookings as unknown as Array<Booking & { eventName: string }>
+              ).push({
                 ...b,
                 eventName: ev.name,
               });
             }
           });
-        })
+        }),
       );
 
       allBookings.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
 
       setBookings(allBookings as unknown as Booking[]);
@@ -69,7 +67,9 @@ export default function MyBookingsPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">My Bookings</h1>
-        <p className="page-subtitle">Enter your email to view all your bookings.</p>
+        <p className="page-subtitle">
+          Enter your email to view all your bookings.
+        </p>
       </div>
 
       <form onSubmit={handleSearch} className="search-box">
@@ -87,19 +87,32 @@ export default function MyBookingsPage() {
         </button>
       </form>
 
-      {error && <div className="form-error" style={{ marginBottom: "24px" }}>{error}</div>}
+      {error && (
+        <div className="form-error" style={{ marginBottom: "24px" }}>
+          {error}
+        </div>
+      )}
 
       {searched && bookings.length === 0 && (
         <div className="empty-state">
           <div className="empty-icon">🔍</div>
-          <p className="empty-text">No bookings found for <strong>{query}</strong>.</p>
+          <p className="empty-text">
+            No bookings found for <strong>{query}</strong>.
+          </p>
         </div>
       )}
 
       {bookings.length > 0 && (
         <div>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginBottom: "16px" }}>
-            {bookings.length} booking{bookings.length > 1 ? "s" : ""} found for {query}
+          <p
+            style={{
+              color: "var(--text-muted)",
+              fontSize: "0.85rem",
+              marginBottom: "16px",
+            }}
+          >
+            {bookings.length} booking{bookings.length > 1 ? "s" : ""} found for{" "}
+            {query}
           </p>
           <div className="bookings-list">
             {bookings.map((b) => {
@@ -113,14 +126,22 @@ export default function MyBookingsPage() {
                       {bWithName.eventName ?? "Event"}
                     </div>
                     <div className="booking-meta">
-                      Booked {new Date(b.createdAt).toLocaleDateString("en-IN", {
-                        day: "numeric", month: "short", year: "numeric",
-                      })} · {b.quantity} ticket{b.quantity > 1 ? "s" : ""}
+                      Booked{" "}
+                      {new Date(b.createdAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}{" "}
+                      · {b.quantity} ticket{b.quantity > 1 ? "s" : ""}
                     </div>
                   </div>
                   <div className="booking-price-block">
-                    <div className="booking-price">₹{total.toLocaleString("en-IN")}</div>
-                    <div className="booking-qty">₹{price.toLocaleString("en-IN")} × {b.quantity}</div>
+                    <div className="booking-price">
+                      ₹{total.toLocaleString("en-IN")}
+                    </div>
+                    <div className="booking-qty">
+                      ₹{price.toLocaleString("en-IN")} × {b.quantity}
+                    </div>
                   </div>
                 </div>
               );
@@ -135,7 +156,14 @@ export default function MyBookingsPage() {
           <p className="empty-text">
             Enter your email above to look up your bookings.
             <br />
-            <Link href="/events" style={{ color: "var(--accent-light)", marginTop: "12px", display: "inline-block" }}>
+            <Link
+              href="/events"
+              style={{
+                color: "var(--accent-light)",
+                marginTop: "12px",
+                display: "inline-block",
+              }}
+            >
               Browse events →
             </Link>
           </p>

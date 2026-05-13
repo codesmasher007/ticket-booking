@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-/* =========================================================================
-   Design Tokens
-   ========================================================================= */
+
 :root {
   --bg-base: #0a0a0f;
   --bg-card: rgba(255, 255, 255, 0.04);
@@ -32,9 +30,7 @@
   --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* =========================================================================
-   Reset & Base
-   ========================================================================= */
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
@@ -55,9 +51,7 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
-/* =========================================================================
-   Nav
-   ========================================================================= */
+
 .nav {
   position: sticky;
   top: 0;
@@ -115,9 +109,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--bg-glass);
 }
 
-/* =========================================================================
-   Main & Footer
-   ========================================================================= */
+
 .main-content { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 40px 24px; }
 
 .footer {
@@ -128,9 +120,7 @@ a { color: inherit; text-decoration: none; }
   border-top: 1px solid var(--border);
 }
 
-/* =========================================================================
-   Page Headers
-   ========================================================================= */
+
 .page-header { margin-bottom: 40px; }
 
 .page-title {
@@ -151,9 +141,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.6;
 }
 
-/* =========================================================================
-   Event Cards Grid
-   ========================================================================= */
+
 .events-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -253,9 +241,7 @@ a { color: inherit; text-decoration: none; }
 .avail-low { background: var(--red-bg); color: var(--red); }
 .avail-sold { background: rgba(255,255,255,0.06); color: var(--text-muted); }
 
-/* =========================================================================
-   Event Detail
-   ========================================================================= */
+
 .event-detail { display: flex; flex-direction: column; gap: 32px; }
 
 .back-link {
@@ -322,9 +308,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.7;
 }
 
-/* =========================================================================
-   Pricing Breakdown Panel
-   ========================================================================= */
+
 .panels-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -395,7 +379,7 @@ a { color: inherit; text-decoration: none; }
 .breakdown-val.zero { color: var(--text-muted); }
 .breakdown-val.final { color: var(--accent-light); font-size: 1rem; }
 
-/* Inventory bar */
+
 .inventory-label {
   display: flex;
   justify-content: space-between;
@@ -420,9 +404,7 @@ a { color: inherit; text-decoration: none; }
 }
 .inventory-fill.low { background: linear-gradient(90deg, var(--amber), var(--red)); }
 
-/* =========================================================================
-   Booking Form
-   ========================================================================= */
+
 .booking-form { display: flex; flex-direction: column; gap: 16px; }
 
 .form-group { display: flex; flex-direction: column; gap: 6px; }
@@ -503,9 +485,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.5;
 }
 
-/* =========================================================================
-   Success Page
-   ========================================================================= */
+
 .success-container {
   max-width: 560px;
   margin: 0 auto;
@@ -590,9 +570,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--accent-light);
 }
 
-/* =========================================================================
-   My Bookings
-   ========================================================================= */
+
 .search-box {
   display: flex;
   gap: 12px;
@@ -658,9 +636,7 @@ a { color: inherit; text-decoration: none; }
 .booking-price { font-size: 1.4rem; font-weight: 800; color: var(--accent-light); letter-spacing: -0.03em; }
 .booking-qty { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
 
-/* =========================================================================
-   Empty / Loading / Error States
-   ========================================================================= */
+
 .empty-state {
   text-align: center;
   padding: 80px 20px;

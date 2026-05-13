@@ -1,14 +1,10 @@
-import { Router, Request, Response } from "express";
-import { db, events, bookings } from "@repo/database";
-import { eq, desc } from "drizzle-orm";
-import { calculatePrice } from "../pricing/engine";
+import { bookings, db, events } from "@repo/database";
+import { desc, eq } from "drizzle-orm";
+import { Request, Response, Router } from "express";
 import { requireApiKey } from "../middleware/auth";
+import { calculatePrice } from "../pricing/engine";
 
 export const eventsRouter = Router();
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 async function getRecentBookingCount(eventId: string): Promise<number> {
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
   const rows = await db
@@ -20,7 +16,7 @@ async function getRecentBookingCount(eventId: string): Promise<number> {
 
 function buildPricingCtx(
   event: typeof events.$inferSelect,
-  recentBookings: number
+  recentBookings: number,
 ) {
   return {
     basePrice: parseFloat(event.basePrice),
@@ -34,21 +30,15 @@ function buildPricingCtx(
   };
 }
 
-// ---------------------------------------------------------------------------
-// GET /events — list all events
-// ---------------------------------------------------------------------------
 eventsRouter.get("/", async (_req: Request, res: Response) => {
   try {
-    const allEvents = await db
-      .select()
-      .from(events)
-      .orderBy(desc(events.date));
+    const allEvents = await db.select().from(events).orderBy(desc(events.date));
 
     const result = await Promise.all(
       allEvents.map(async (event) => {
         const recentCount = await getRecentBookingCount(event.id);
         const { currentPrice } = calculatePrice(
-          buildPricingCtx(event, recentCount)
+          buildPricingCtx(event, recentCount),
         );
         return {
           id: event.id,
@@ -64,7 +54,7 @@ eventsRouter.get("/", async (_req: Request, res: Response) => {
           floorPrice: parseFloat(event.floorPrice),
           ceilingPrice: parseFloat(event.ceilingPrice),
         };
-      })
+      }),
     );
 
     res.json({ data: result });
@@ -74,9 +64,6 @@ eventsRouter.get("/", async (_req: Request, res: Response) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// GET /events/:id — single event with full price breakdown
-// ---------------------------------------------------------------------------
 eventsRouter.get("/:id", async (req: Request, res: Response) => {
   try {
     const [event] = await db
@@ -113,9 +100,6 @@ eventsRouter.get("/:id", async (req: Request, res: Response) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// POST /events — create event (admin only)
-// ---------------------------------------------------------------------------
 eventsRouter.post("/", requireApiKey, async (req: Request, res: Response) => {
   try {
     const {
@@ -137,10 +121,22 @@ eventsRouter.post("/", requireApiKey, async (req: Request, res: Response) => {
       basePrice: number;
       floorPrice: number;
       ceilingPrice: number;
-      pricingRules?: { timeWeight: number; demandWeight: number; inventoryWeight: number };
+      pricingRules?: {
+        timeWeight: number;
+        demandWeight: number;
+        inventoryWeight: number;
+      };
     };
 
-    if (!name || !venue || !date || !totalTickets || !basePrice || !floorPrice || !ceilingPrice) {
+    if (
+      !name ||
+      !venue ||
+      !date ||
+      !totalTickets ||
+      !basePrice ||
+      !floorPrice ||
+      !ceilingPrice
+    ) {
       res.status(400).json({ error: "Missing required fields" });
       return;
     }

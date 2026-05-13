@@ -1,12 +1,8 @@
-import { Router, Request, Response } from "express";
-import { db, events, bookings } from "@repo/database";
-import { eq, sum, count, avg } from "drizzle-orm";
+import { bookings, db, events } from "@repo/database";
+import { avg, count, eq, sum } from "drizzle-orm";
+import { Request, Response, Router } from "express";
 
 export const analyticsRouter = Router();
-
-// ---------------------------------------------------------------------------
-// GET /analytics/events/:id — per-event metrics
-// ---------------------------------------------------------------------------
 analyticsRouter.get("/events/:id", async (req: Request, res: Response) => {
   try {
     const [event] = await db
@@ -36,11 +32,18 @@ analyticsRouter.get("/events/:id", async (req: Request, res: Response) => {
         totalTickets: event.totalTickets,
         bookedTickets: event.bookedTickets,
         remainingTickets: event.totalTickets - event.bookedTickets,
-        soldPercentage: ((event.bookedTickets / event.totalTickets) * 100).toFixed(1),
+        soldPercentage: (
+          (event.bookedTickets / event.totalTickets) *
+          100
+        ).toFixed(1),
         totalBookings: Number(metrics?.totalBookings ?? 0),
         totalTicketsSold: Number(metrics?.totalTicketsSold ?? 0),
-        totalRevenue: parseFloat((metrics?.totalRevenue ?? "0").toString()).toFixed(2),
-        averagePrice: parseFloat((metrics?.averagePrice ?? "0").toString()).toFixed(2),
+        totalRevenue: parseFloat(
+          (metrics?.totalRevenue ?? "0").toString(),
+        ).toFixed(2),
+        averagePrice: parseFloat(
+          (metrics?.averagePrice ?? "0").toString(),
+        ).toFixed(2),
         basePrice: parseFloat(event.basePrice),
         currentPrice: parseFloat(event.currentPrice),
         floorPrice: parseFloat(event.floorPrice),
@@ -53,9 +56,6 @@ analyticsRouter.get("/events/:id", async (req: Request, res: Response) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// GET /analytics/summary — system-wide metrics
-// ---------------------------------------------------------------------------
 analyticsRouter.get("/summary", async (_req: Request, res: Response) => {
   try {
     const allEvents = await db.select().from(events);
@@ -77,13 +77,14 @@ analyticsRouter.get("/summary", async (_req: Request, res: Response) => {
         totalTickets,
         totalBooked,
         totalRemaining: totalTickets - totalBooked,
-        occupancyRate: totalTickets > 0
-          ? ((totalBooked / totalTickets) * 100).toFixed(1)
-          : "0.0",
+        occupancyRate:
+          totalTickets > 0
+            ? ((totalBooked / totalTickets) * 100).toFixed(1)
+            : "0.0",
         totalBookings: Number(bookingMetrics?.totalBookings ?? 0),
         totalTicketsSold: Number(bookingMetrics?.totalTicketsSold ?? 0),
         totalRevenue: parseFloat(
-          (bookingMetrics?.totalRevenue ?? "0").toString()
+          (bookingMetrics?.totalRevenue ?? "0").toString(),
         ).toFixed(2),
       },
     });

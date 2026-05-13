@@ -3,7 +3,10 @@
 import { redirect } from "next/navigation";
 import { createBooking } from "../../lib/api";
 
-export async function bookTickets(formData: FormData) {
+export async function bookTickets(
+  _prevState: { error: string },
+  formData: FormData
+): Promise<{ error: string }> {
   const eventId = formData.get("eventId") as string;
   const userEmail = formData.get("userEmail") as string;
   const quantity = parseInt(formData.get("quantity") as string, 10);

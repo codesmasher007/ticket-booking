@@ -28,7 +28,11 @@ export interface PriceBreakdown {
 }
 
 export interface EventDetail extends Event {
-  pricingRules: { timeWeight: number; demandWeight: number; inventoryWeight: number };
+  pricingRules: {
+    timeWeight: number;
+    demandWeight: number;
+    inventoryWeight: number;
+  };
   priceBreakdown: PriceBreakdown;
   createdAt: string;
 }
@@ -42,9 +46,6 @@ export interface Booking {
   createdAt: string;
 }
 
-// ---------------------------------------------------------------------------
-// Events
-// ---------------------------------------------------------------------------
 export async function fetchEvents(): Promise<Event[]> {
   const res = await fetch(`${API_BASE}/events`, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch events");
@@ -59,22 +60,27 @@ export async function fetchEvent(id: string): Promise<EventDetail> {
   return json.data;
 }
 
-// ---------------------------------------------------------------------------
-// Bookings
-// ---------------------------------------------------------------------------
 export async function fetchBookingsByEmail(email: string): Promise<Booking[]> {
-  const res = await fetch(`${API_BASE}/bookings?userEmail=${encodeURIComponent(email)}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${API_BASE}/bookings?userEmail=${encodeURIComponent(email)}`,
+    {
+      cache: "no-store",
+    },
+  );
   if (!res.ok) return [];
   const json = (await res.json()) as { data: Booking[] };
   return json.data;
 }
 
-export async function fetchBookingsByEvent(eventId: string): Promise<Booking[]> {
-  const res = await fetch(`${API_BASE}/bookings?eventId=${encodeURIComponent(eventId)}`, {
-    cache: "no-store",
-  });
+export async function fetchBookingsByEvent(
+  eventId: string,
+): Promise<Booking[]> {
+  const res = await fetch(
+    `${API_BASE}/bookings?eventId=${encodeURIComponent(eventId)}`,
+    {
+      cache: "no-store",
+    },
+  );
   if (!res.ok) return [];
   const json = (await res.json()) as { data: Booking[] };
   return json.data;
@@ -84,7 +90,9 @@ export async function createBooking(data: {
   eventId: string;
   userEmail: string;
   quantity: number;
-}): Promise<{ success: true; data: Booking } | { success: false; error: string }> {
+}): Promise<
+  { success: true; data: Booking } | { success: false; error: string }
+> {
   const res = await fetch(`${API_BASE}/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
